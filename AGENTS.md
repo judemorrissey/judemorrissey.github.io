@@ -2,7 +2,7 @@
 
 ## Stack
 
-- **Framework:** Astro 5 with React 19 islands for interactive components
+- **Framework:** Astro 7 with React 19 islands for interactive components
 - **Styling:** Native CSS with [Open Props](https://open-props.style/) design tokens (sizes, fonts, easings, borders) + `modern-normalize` for CSS reset. Scoped `<style>` blocks in Astro components
 - **Interactive components:** `@radix-ui/react-dialog` installed for future use. Pattern: Radix primitives styled with native CSS via `[data-*]` attribute selectors
 - **Package manager:** npm (not yarn)
