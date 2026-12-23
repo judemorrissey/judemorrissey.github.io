@@ -8,13 +8,41 @@ import {ThemeToggle} from '../components/ThemeToggle';
     <ThemeToggle client:only="react" />
   </nav>
 
-  <!-- Photos: Unsplash — Zoo Leipzig, unknown, Luke Jones, Chris Ried -->
-  <div class="floating-images" aria-hidden="true">
-    <div class="float-img img-1"></div>
-    <div class="float-img img-2"></div>
-    <div class="float-img img-3"></div>
-    <div class="float-img img-4"></div>
+  <!-- Photos: Unsplash — Navin Rai, unknown, Nicolas Thomas, Chris Ried -->
+  <div class="floating-images">
+    <button
+      class="float-img img-1"
+      popovertarget="tooltip-1"
+      aria-label="About aquariums"></button>
+    <div id="tooltip-1" popover class="tooltip">
+      <p>Bettas: two inches of fish, ten gallons of attitude.</p>
+    </div>
 
+    <button
+      class="float-img img-2"
+      popovertarget="tooltip-2"
+      aria-label="About hiking"></button>
+    <div id="tooltip-2" popover class="tooltip">
+      <p>
+        My favorite way to debug: walk uphill until the problem seems smaller.
+      </p>
+    </div>
+
+    <button
+      class="float-img img-3"
+      popovertarget="tooltip-3"
+      aria-label="About tech"></button>
+    <div id="tooltip-3" popover class="tooltip">
+      <p>If it has a blinking light, I probably want to know how it works.</p>
+    </div>
+
+    <button
+      class="float-img img-4"
+      popovertarget="tooltip-4"
+      aria-label="About coding"></button>
+    <div id="tooltip-4" popover class="tooltip">
+      <p>Home of my many unfinished projects. This site is one of them.</p>
+    </div>
   </div>
 
   <main class="content">
@@ -79,10 +107,6 @@ import {ThemeToggle} from '../components/ThemeToggle';
       opacity: 0;
       scale: 0.8;
     }
-    to {
-      opacity: 0.2;
-      scale: 1;
-    }
   }
 
   @keyframes float {
@@ -105,16 +129,28 @@ import {ThemeToggle} from '../components/ThemeToggle';
 
   .float-img {
     position: absolute;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background-color: transparent;
     border-radius: var(--radius-3);
-    opacity: 0;
+    opacity: 0.2;
     background-size: cover;
     background-position: center;
     pointer-events: auto;
     cursor: pointer;
-    transition: transform 0.5s var(--ease-elastic-out-3);
+    transition:
+      transform 0.5s var(--ease-elastic-out-3),
+      opacity 0.3s var(--ease-2);
     animation:
-      drift-in 1.2s var(--ease-2) var(--delay) forwards,
+      drift-in 1.2s var(--ease-2) var(--delay) backwards,
       float var(--float-dur, 7s) var(--ease-2) var(--delay) infinite;
+  }
+
+  .float-img:hover,
+  .float-img:focus-visible {
+    opacity: 1;
   }
 
   .float-img:hover {
@@ -125,6 +161,34 @@ import {ThemeToggle} from '../components/ThemeToggle';
     transform: scale(0.9);
     transition-duration: 0.15s;
     transition-timing-function: var(--ease-bounce-3);
+  }
+
+  .tooltip {
+    position: fixed;
+    pointer-events: auto;
+    margin: 0;
+    padding: var(--size-3) var(--size-4);
+    max-width: 240px;
+    background: var(--color-bg-secondary);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-3);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    font-size: var(--font-size-1);
+    line-height: var(--font-lineheight-3);
+    animation: fade-in-up 0.25s var(--ease-2) both;
+  }
+
+  .tooltip::backdrop {
+    background: transparent;
+  }
+
+  .tooltip p {
+    margin: 0;
+  }
+
+  .tooltip:popover-open {
+    opacity: 1;
   }
 
   .img-1 {
@@ -182,7 +246,6 @@ import {ThemeToggle} from '../components/ThemeToggle';
     background-image: url('/float-4.jpg');
     rotate: -4deg;
   }
-
 
   @keyframes fade-in-up {
     from {
@@ -303,6 +366,10 @@ import {ThemeToggle} from '../components/ThemeToggle';
       transition: none;
     }
 
+    .tooltip {
+      animation: none;
+    }
+
     .name {
       max-width: none;
     }
@@ -327,3 +394,37 @@ import {ThemeToggle} from '../components/ThemeToggle';
     }
   }
 </style>
+
+<script>
+  document.querySelectorAll('.tooltip').forEach((tooltip) => {
+    tooltip.addEventListener('toggle', (e) => {
+      const target = e.target as HTMLElement;
+      if (target.matches(':popover-open')) {
+        const btn = document.querySelector(
+          `[popovertarget="${target.id}"]`,
+        ) as HTMLElement;
+        if (!btn) {
+          return;
+        }
+
+        const rect = btn.getBoundingClientRect();
+        const tipRect = target.getBoundingClientRect();
+        const gap = 8;
+
+        let top = rect.bottom + gap;
+        let left = rect.left + rect.width / 2 - tipRect.width / 2;
+
+        if (top + tipRect.height > window.innerHeight) {
+          top = rect.top - tipRect.height - gap;
+        }
+        left = Math.max(
+          8,
+          Math.min(left, window.innerWidth - tipRect.width - 8),
+        );
+
+        target.style.top = `${top}px`;
+        target.style.left = `${left}px`;
+      }
+    });
+  });
+</script>
