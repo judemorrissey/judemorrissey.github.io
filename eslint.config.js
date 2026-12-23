@@ -41,7 +41,10 @@ export default tseslint.config(
       'func-style': ['error', 'expression'],
 
       // Exports
-      'no-restricted-exports': ['error', {restrictDefaultExports: {direct: true}}],
+      'no-restricted-exports': [
+        'error',
+        {restrictDefaultExports: {direct: true}},
+      ],
 
       // Import ordering
       'sort-imports': ['error', {ignoreDeclarationSort: true}],
